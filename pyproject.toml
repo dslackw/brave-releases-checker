@@ -24,6 +24,9 @@ dependencies = [
     "notify2",
 ]
 
+[tool.pylint.MESSAGES_CONTROL]
+disable = ["missing-module-docstring", "C0301"]
+
 [project.scripts]
 brc = "brave_releases_checker.main:main"
 
