@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+### Fixed
+- **README: corrected clone URL:** Replaced placeholder `your-username` with the actual GitHub username `dslackw`.
+- **README: corrected example output:** Fixed contradictory example where installed and latest version were identical yet showed "A newer version is available". Installed version now correctly shows `v1.79.126` against latest `v1.80.110`.
+- **README: corrected `--page` to `--pages`:** Three occurrences used the non-existent `--page` argument (singular); replaced with the correct `--pages` argument throughout examples and description.
+- **README: replaced daemon startup instructions:** Removed the `rc.local` approach (which runs before the desktop session and breaks D-Bus notifications) with the **XDG Autostart** method (`~/.config/autostart/`), which works on KDE Plasma, XFCE, GNOME, LXDE, LXQt, and any other freedesktop-compatible desktop environment.
+
 ## [0.3.7] - 2025-07-26
 ### Added
 - **Visual Update:** The `brc` logo has been added to the README.md, enhancing the project's visual identity and recognition.

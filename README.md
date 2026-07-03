@@ -38,7 +38,7 @@ We recommend installing brave-releases-checker system-wide for the smooth operat
 1. Clone the repository:
 
     ```bash
-    git clone https://github.com/your-username/brave-releases-checker.git
+    git clone https://github.com/dslackw/brave-releases-checker.git
     cd brave-releases-checker
     ```
 
@@ -95,7 +95,7 @@ options:
     File Suffix:    .deb
     Checking Page:  1
 
-    Installed Version: v1.80.110
+    Installed Version: v1.79.126
     Latest Available: v1.80.110 (brave-browser_1.80.110_amd64.deb)
 
     A newer version is available: v1.80.110
@@ -156,7 +156,7 @@ The `--list` option allows you to see all available releases that match your spe
 
 * List all stable .deb releases on the first page:
     ```bash
-    brc --list --channel stable --suffix .deb --page 1
+    brc --list --channel stable --suffix .deb --pages 1
     ```
 
 * List all beta .rpm releases across pages 1 to 3:
@@ -166,11 +166,11 @@ The `--list` option allows you to see all available releases that match your spe
 
 ### Specifying Page or Page Range
 
-The `--page` option (when not using `--list`) specifies which page of releases to check. The `--pages` option (especially useful with `--list`) allows you to define a range of pages to search.
+The `--pages` option specifies which page of releases to check, or a range of pages to search (especially useful with `--list`).
 
 * Check the latest stable release on the second page:
     ```bash
-    brc --channel stable --page 2
+    brc --channel stable --pages 2
     ```
 
 * List all nightly releases across pages 1 to 5:
@@ -191,20 +191,32 @@ Combine this with other options to find a specific release for a channel and arc
 
 ## Daemon Mode
 
-For automatic background checks, you can run brave-releases-checker as a daemon.
+For automatic background checks, you can run brave-releases-checker as a daemon. It will periodically check for new releases and send desktop notifications when an update is available.
 
-* For systemd-based systems (Debian, Ubuntu, Fedora, Arch, openSUSE, etc.):
-  Create a systemd service file.
-
-* For systems without systemd (e.g., Slackware with SysVinit):
-  You can start the daemon at system boot by adding the command to /etc/rc.d/rc.local (or an equivalent boot script):
+### Starting the daemon manually
 
 ```bash
-nohup /usr/local/bin/brc --daemon --interval 60 &
+brc --daemon
 ```
-(Ensure the path /usr/local/bin/brc is correct and adjust the interval as desired.)
 
-Run the Brave Releases Checker in the background as a daemon. It will periodically check for new releases and send desktop notifications when an update is available.
+### Auto-start at login (all desktop environments)
+
+The recommended way to start the daemon automatically is via **XDG Autostart**, which is supported by KDE Plasma, XFCE, GNOME, LXDE, LXQt, and most other desktop environments on any Linux distribution.
+
+Create the file `~/.config/autostart/brave-releases-checker.desktop`:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=Brave Releases Checker
+Exec=brc --daemon --interval 60
+Comment=Check for Brave Browser updates in background
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+```
+
+The daemon will start automatically with your desktop session and send a notification whenever a new Brave Browser release is available.
 
 * Run the checker in daemon mode, checking every 60 minutes (default):
     
