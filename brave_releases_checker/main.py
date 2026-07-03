@@ -19,42 +19,13 @@ from brave_releases_checker.config import Colors, load_config
 from brave_releases_checker.distributions import InstalledVersion
 from brave_releases_checker.version import __version__
 
-# Load config early to get log path
 config = load_config()
 
-# Define log file directory from config
-log_dir = Path(os.path.expanduser(config.log_file_dir))  # Expanduser is important here
-
-# Ensure the log directory exists
-log_dir.mkdir(parents=True, exist_ok=True)
-
-# Set up logging for daemon mode
+log_dir = Path(os.path.expanduser(config.log_file_dir))
 log_file_path = log_dir / "brave_checker.log"
 
 logger = logging.getLogger('BraveCheckerDaemon')
-logger.setLevel(logging.INFO)  # Or logging.DEBUG for more verbose logs
-
-# File handler
-file_handler = logging.FileHandler(log_file_path)
-file_handler.setLevel(logging.INFO)  # Level for file log
-
-# Console handler (for non-daemon mode, or specific messages)
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)  # Level for console output
-
-# Formatter
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-file_handler.setFormatter(formatter)
-console_handler.setFormatter(formatter)
-
-# Add handlers
-if not logger.handlers:  # Avoid adding handlers multiple times if script reloads
-    logger.addHandler(file_handler)
-    # Only add console handler if not in daemon mode, or based on specific cli args
-    # This logic might need to be adjusted based on your argparse setup
-    # For now, let's assume it's added by default and handled by _output_message
-    # Or, you can explicitly add/remove it based on self.args.daemon in the main loop
-    # For now, we'll rely on _output_message to handle print vs log
+logger.setLevel(logging.INFO)
 
 
 class BraveReleaseChecker:  # pylint: disable=R0902,R0903
@@ -450,6 +421,12 @@ def main() -> None:
     checker = BraveReleaseChecker()
 
     if checker.args.daemon:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        if not logger.handlers:
+            handler = logging.FileHandler(log_file_path)
+            handler.setLevel(logging.INFO)
+            handler.setFormatter(logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s'))
+            logger.addHandler(handler)
         checker.logger.info("Starting Brave Release Checker in daemon mode. Checking for updates every %s minutes...", checker.args.interval)
         while True:
             try:

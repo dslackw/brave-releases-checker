@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **README: corrected example output:** Fixed contradictory example where installed and latest version were identical yet showed "A newer version is available". Installed version now correctly shows `v1.79.126` against latest `v1.80.110`.
 - **README: corrected `--page` to `--pages`:** Three occurrences used the non-existent `--page` argument (singular); replaced with the correct `--pages` argument throughout examples and description.
 - **README: replaced daemon startup instructions:** Removed the `rc.local` approach (which runs before the desktop session and breaks D-Bus notifications) with the **XDG Autostart** method (`~/.config/autostart/`), which works on KDE Plasma, XFCE, GNOME, LXDE, LXQt, and any other freedesktop-compatible desktop environment.
+- **`get_slackware`: fragile version parsing:** Replaced hardcoded `split('-')[2]` index with a dynamic strip of `package_name_prefix`, making version extraction correct for any configured package name (e.g. `brave-browser-nightly`).
+- **`get_slackware`: non-deterministic package selection:** Glob results are now sorted by version before selection; the latest installed package is always picked, avoiding arbitrary filesystem ordering when multiple entries exist.
+- **`get_arch`: redundant return code check:** Removed unreachable `if process.returncode == 0:` guard that could never be false when `subprocess.run` is called with `check=True`.
+- **`_get_debian_snap`: unreachable `return None`:** Removed dead `return None` statement after the try/except block where all code paths already returned.
+- **Daemon log file created on every invocation:** Moved `FileHandler` setup and log directory creation into the daemon branch of `main()`, so the log file is only created when actually running in daemon mode.
 
 ## [0.3.7] - 2025-07-26
 ### Added

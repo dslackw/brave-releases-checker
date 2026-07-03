@@ -67,10 +67,13 @@ class InstalledVersion:
         Returns:
             Union[version.Version, None]: Installed version.
         """
-        brave_package: list[Path] = list(self.log_packages.glob(f'{self.package_name_prefix}*'))
-        if brave_package:
-            installed_info: str = str(brave_package[0]).rsplit('/', maxsplit=1)[-1]
-            version_str: str = installed_info.split('-')[2]
+        brave_packages: list[Path] = sorted(
+            self.log_packages.glob(f'{self.package_name_prefix}*'),
+            key=lambda p: version.parse(p.name[len(self.package_name_prefix) + 1:].split('-')[0])
+        )
+        if brave_packages:
+            installed_info: str = brave_packages[-1].name
+            version_str: str = installed_info[len(self.package_name_prefix) + 1:].split('-')[0]
             self._output_message(f'Found Installed Package: {installed_info}')
             return version.parse(version_str)
         self._output_message("Brave Browser package not found for Slackware.", level='info')  # Use info for "not found" which isn't an error
@@ -116,25 +119,19 @@ class InstalledVersion:
         """
         try:
             process = subprocess.run(['snap', 'info', 'brave'], capture_output=True, text=True, check=True)
-            output = process.stdout
-            version_str = None
-            for line in output.splitlines():
+            for line in process.stdout.splitlines():
                 if line.startswith('installed:'):
-                    version_str = line.split()[1]
+                    version_str: str = line.split()[1]
                     self._output_message(f'Found Installed Package: brave - Version: {version_str}')
                     return version.parse(version_str)
-            if not version_str:
-                self._output_message('Could not find installed version information in snap info output.', level='warning')
-                return None
+            self._output_message('Could not find installed version information in snap info output.', level='warning')
         except subprocess.CalledProcessError as e:
             if "error: unknown snap 'brave'" in e.stderr:
                 self._output_message('Brave Browser is not installed as a snap.', level='info')
-                return None
-            self._output_message(f'Error checking snap package: {e}', level='error', color_code=self.color.bred)
-            return None
+            else:
+                self._output_message(f'Error checking snap package: {e}', level='error', color_code=self.color.bred)
         except FileNotFoundError:
             self._output_message('snap command not found.', level='error', color_code=self.color.bred)
-            return None
         return None
 
     def get_rpm_dnf(self) -> Union[version.Version, None]:
@@ -162,13 +159,12 @@ class InstalledVersion:
         """
         try:
             process = subprocess.run(['pacman', '-Qi', self.package_name_prefix], capture_output=True, text=True, check=True)
-            if process.returncode == 0:
-                output = process.stdout
-                for line in output.splitlines():
-                    if line.startswith('Version'):
-                        version_str: str = line.split(':')[-1].strip()
-                        self._output_message(f'Found Installed Package: {self.package_name_prefix} - Version: {version_str}')
-                        return version.parse(version_str)
+            output = process.stdout
+            for line in output.splitlines():
+                if line.startswith('Version'):
+                    version_str: str = line.split(':')[-1].strip()
+                    self._output_message(f'Found Installed Package: {self.package_name_prefix} - Version: {version_str}')
+                    return version.parse(version_str)
             self._output_message(f'Package {self.package_name_prefix} not found or version info missing via pacman.', level='warning')
         except subprocess.CalledProcessError:
             self._output_message(f"Package {self.package_name_prefix} not found via pacman.", level='info')
