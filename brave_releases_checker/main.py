@@ -41,6 +41,7 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
         """
         self.download_folder = str(config.download_folder)
         self.channel: str = config.channel
+        self.edition: str = config.edition
         self.asset_suffix: str = config.asset_suffix
         self.asset_arch: str = config.asset_arch
         self.pages: str = config.pages
@@ -72,6 +73,7 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
             description='Check and download Brave Browser releases.',
             epilog="For more detailed information, please refer to the project's documentation.")
         parser.add_argument('--channel', default=self.channel, choices=['stable', 'beta', 'nightly'], help='Release channel to check')
+        parser.add_argument('--edition', default=self.edition, choices=['browser', 'origin'], help='Brave edition to check')
         parser.add_argument('--suffix', default=self.asset_suffix, choices=['.deb', '.rpm', '.tar.gz', '.apk', '.zip', '.dmg', '.pkg'],
                             help='Asset file suffix to filter')
         parser.add_argument('--arch', default=self.asset_arch, choices=['amd64', 'arm64', 'aarch64', 'x86_64'], help='Architecture to filter')
@@ -204,6 +206,7 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
         build_release_lower = self.args.channel.lower()
         brave_asset_suffix = self.args.suffix
         arch = self.args.arch
+        want_origin: bool = self.args.edition == 'origin'
 
         for rel in releases:
             release_version = rel['tag_name'].lstrip('v')
@@ -211,6 +214,9 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
                 asset_name = asset['name']
                 if asset_name.endswith(brave_asset_suffix) and arch in asset_name:
                     asset_lower = asset_name.lower()
+                    # Brave Origin assets are published in the same releases as the regular browser.
+                    if ('origin' in asset_lower) != want_origin:
+                        continue
                     add_asset = False
                     if build_release_lower == 'stable':
                         if 'nightly' not in asset_lower and 'beta' not in asset_lower:
@@ -238,6 +244,7 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
         print(f'\n{self.color.bold}Brave Releases Checker{self.color.endc}')
         print('-' * 22)
         print(f'{self.color.bold}{"Channel:":<15}{self.color.endc} {self.args.channel.capitalize()}')
+        print(f'{self.color.bold}{"Edition:":<15}{self.color.endc} {self.args.edition.capitalize()}')
         print(f'{self.color.bold}{"Architecture:":<15}{self.color.endc} {self.args.arch}')
         print(f'{self.color.bold}{"File Suffix:":<15}{self.color.endc} {self.args.suffix}')
         print(f'{self.color.bold}{"Checking Page:":<15}{self.color.endc} {self.args.pages}')
@@ -288,6 +295,7 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
             print('-' * (len("Brave Releases Checker")))
 
             print(f'{self.color.bold}{"Channel:":<{label_max_len}}{self.color.endc}{self.args.channel.capitalize()}')
+            print(f'{self.color.bold}{"Edition:":<{label_max_len}}{self.color.endc}{self.args.edition.capitalize()}')
             print(f'{self.color.bold}{"Architecture:":<{label_max_len}}{self.color.endc}{self.args.arch}')
             print(f'{self.color.bold}{"File Suffix:":<{label_max_len}}{self.color.endc}{self.args.suffix}')
             print(f'{self.color.bold}{"Checking Page:":<{label_max_len}}{self.color.endc}{self.args.pages}')

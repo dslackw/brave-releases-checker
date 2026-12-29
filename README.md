@@ -8,6 +8,7 @@ A simple command-line tool to check for the latest Brave Browser releases from G
 
 * **Latest Release Checking:** Fetches the most recent Brave Browser releases from the official GitHub repository.
 * **Release Channel Selection:** Filter releases by channel: stable, beta, or nightly.
+* **Edition Selection:** Choose between the regular Brave Browser and Brave Origin packages.
 * **Architecture Filtering:** Display assets for a specific architecture (e.g., amd64, arm64, aarch64, x86_64).
 * **File Suffix Filtering:** Specify the asset file type to filter (e.g., .deb, .rpm, .tar.gz, .apk, .zip, .dmg, .pkg).
 * **List Available Releases:** Option to list all matching releases on a specific page or a range of pages without checking for an installed version.
@@ -54,7 +55,8 @@ Use the brc script from your command line with various options to tailor your re
 
 ```bash
 brc --help
-usage: brc [-h] [--channel {stable,beta,nightly}] [--suffix {.deb,.rpm,.tar.gz,.apk,.zip,.dmg,.pkg}]
+usage: brc [-h] [--channel {stable,beta,nightly}] [--edition {browser,origin}]
+           [--suffix {.deb,.rpm,.tar.gz,.apk,.zip,.dmg,.pkg}]
            [--arch {amd64,arm64,aarch64,x86_64}] [--download-path DOWNLOAD_PATH]
            [--asset-version ASSET_VERSION] [--pages PAGES] [--list] [--daemon] [--interval INTERVAL]
            [--version]
@@ -65,6 +67,8 @@ options:
   -h, --help            show this help message and exit
   --channel {stable,beta,nightly}
                         Release channel to check
+  --edition {browser,origin}
+                        Brave edition to check
   --suffix {.deb,.rpm,.tar.gz,.apk,.zip,.dmg,.pkg}
                         Asset file suffix to filter
   --arch {amd64,arm64,aarch64,x86_64}
@@ -91,6 +95,7 @@ options:
     Brave Releases Checker
     ----------------------
     Channel:        Stable
+    Edition:        Browser
     Architecture:   amd64
     File Suffix:    .deb
     Checking Page:  1
@@ -112,6 +117,7 @@ options:
     Brave Releases Checker
     ----------------------
     Channel:        Stable
+    Edition:        Browser
     Architecture:   amd64
     File Suffix:    .deb
     Checking Page:  1-5
@@ -149,6 +155,24 @@ options:
     ```bash
     brc --channel beta --suffix .rpm
     ```
+
+### Selecting the Brave Edition
+
+Brave publishes [Brave Origin](https://brave.com/origin/), a minimalist edition without Rewards, Wallet, Leo AI, etc., in the same GitHub releases as the regular browser. By default only the regular `brave-browser` packages are checked, and Origin packages are ignored.
+
+* Check for Brave Origin packages instead:
+    ```bash
+    brc --edition origin
+    ```
+
+If you have Brave Origin installed, set both options in your `config.ini`, so that the installed version is detected correctly:
+
+```ini
+[PACKAGE]
+package_name = brave-origin
+[DEFAULT]
+edition = origin
+```
 
 ### Listing Available Releases
 
@@ -262,6 +286,7 @@ Here's an example `config.ini` file:
 path = /var/log/packages/
 [DEFAULT]
 channel = beta
+edition = browser
 suffix = .rpm
 arch = arm64
 pages = 1
@@ -275,7 +300,7 @@ notification_timeout = 5000
 wget_options = -c -q --tries=3 --progress=bar:force:noscroll --show-progress
 ```
 
-You can define default values for channel, suffix, arch, download_path, and the default pages to check. Command-line arguments will always override the settings in the config.ini file.
+You can define default values for channel, edition, suffix, arch, download_path, and the default pages to check. Command-line arguments will always override the settings in the config.ini file.
 
 ## License
 
