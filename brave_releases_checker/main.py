@@ -86,6 +86,9 @@ class BraveReleaseChecker:  # pylint: disable=R0902,R0903
         parser.add_argument('--version', action='version', version=f'%(prog)s {__version__}')
         args = parser.parse_args()
 
+        if args.daemon and args.interval < 1:
+            parser.error('--interval must be at least 1 minute in daemon mode')
+
         try:
             if '-' in args.pages:
                 start_page_str, end_page_str = args.pages.split('-')
